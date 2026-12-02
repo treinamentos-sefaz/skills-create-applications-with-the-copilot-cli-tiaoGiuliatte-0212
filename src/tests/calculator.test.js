@@ -1,6 +1,6 @@
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { add, subtract, multiply, divide } = require('../calculator');
+const { add, subtract, multiply, divide, modulo, power, squareRoot } = require('../calculator');
 
 const CLI = path.join(__dirname, '..', 'calculator.js');
 const run = (...args) => spawnSync('node', [CLI, ...args], { encoding: 'utf8' });
@@ -88,5 +88,42 @@ describe('CLI', () => {
     const r = run('add', '2');
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('Uso:');
+  });
+});
+
+describe('operações estendidas', () => {
+  test.each([
+    [5, 2, 1],
+    [10, 5, 0],
+    [-5, 3, -2],
+    [5.5, 2, 1.5],
+  ])('modulo(%p, %p) = %p', (a, b, expected) => {
+    expect(modulo(a, b)).toBe(expected);
+  });
+
+  test('modulo por zero lança erro', () => {
+    expect(() => modulo(5, 0)).toThrow('Módulo por zero');
+  });
+
+  test.each([
+    [2, 3, 8],
+    [5, 0, 1],
+    [2, -2, 0.25],
+    [0, 0, 1],
+    [4, 0.5, 2],
+  ])('power(%p, %p) = %p', (b, e, expected) => {
+    expect(power(b, e)).toBe(expected);
+  });
+
+  test.each([
+    [16, 4],
+    [0, 0],
+    [2.25, 1.5],
+  ])('squareRoot(%p) = %p', (n, expected) => {
+    expect(squareRoot(n)).toBe(expected);
+  });
+
+  test('squareRoot de número negativo lança erro', () => {
+    expect(() => squareRoot(-1)).toThrow('raiz quadrada de número negativo');
   });
 });
